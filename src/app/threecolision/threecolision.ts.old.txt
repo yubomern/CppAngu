@@ -1,0 +1,73 @@
+import { Component, OnInit,ElementRef , ViewChild } from "@angular/core";
+import  * as  THREE  from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+@Component({
+  selector: 'app-threecolision',
+  imports: [],
+  templateUrl: './threecolision.html',
+  styleUrl: './threecolision.scss'
+})
+export class Threecolision implements OnInit {
+  @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+
+  private scene!: THREE.Scene;
+  private camera!: THREE.PerspectiveCamera;
+  private renderer!: THREE.WebGLRenderer;
+  private square!: THREE.Mesh;
+  private glbObject!: THREE.Group;
+
+  ngOnInit() {
+    this.initThree();
+    this.loadGLB();
+    this.animate();
+  }
+
+  private initThree() {
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvasRef.nativeElement });
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+
+    // Create a square
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+    this.square = new THREE.Mesh(geometry, material);
+    this.scene.add(this.square);
+
+    this.camera.position.z = 5;
+
+    window.addEventListener('resize', () => this.onWindowResize());
+  }
+
+  private loadGLB() {
+    const loader = new GLTFLoader();
+    loader.load('assets/garage1.glb', (gltf:any) => {
+      this.glbObject = gltf.scene;
+      this.scene.add(this.glbObject);
+    });
+  }
+
+  private animate() {
+    requestAnimationFrame(() => this.animate());
+    this.checkCollision();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  private checkCollision() {
+    if (this.glbObject) {
+      const squareBox = new THREE.Box3().setFromObject(this.square);
+      const glbBox = new THREE.Box3().setFromObject(this.glbObject);
+
+      if (squareBox.intersectsBox(glbBox)) {
+        console.log('Collision detected!');
+      }
+    }
+  }
+
+  private onWindowResize() {
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+}
