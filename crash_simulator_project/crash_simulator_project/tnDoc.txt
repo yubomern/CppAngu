@@ -1,0 +1,99 @@
+
+
+# 📄 Rapport Technique  
+## Modular Object-Oriented Architecture en C++  
+### Singleton & Injection de dépendances
+
+---
+
+## 1. Introduction
+Ce rapport présente deux concepts fondamentaux de conception logicielle en C++ : le **singleton** et l’**injection de dépendances** par constructeur. Ces techniques s’intègrent dans une **architecture modulaire orientée objet**, favorisant la maintenabilité, la testabilité et l’évolutivité des systèmes logiciels.
+
+---
+
+## 2. Le Singleton
+- **Définition** : garantit une seule instance d’une classe.  
+- **Utilisation typique** : gestionnaire de configuration, logger, pool de connexions.  
+- **Exemple en C++** :
+  ```cpp
+  class Logger {
+  private:
+      static Logger* instance;
+      Logger() {}
+  public:
+      static Logger* getInstance() {
+          if (!instance) instance = new Logger();
+          return instance;
+      }
+      void log(const std::string& msg) {
+          std::cout << "[LOG] " << msg << std::endl;
+      }
+  };
+  Logger* Logger::instance = nullptr;
+  ```
+
+---
+
+## 3. Injection de dépendances par constructeur
+- **Principe** : fournir les dépendances via le constructeur.  
+- **Avantages** :
+  - Découplage fort.  
+  - Testabilité (mock possible).  
+  - Flexibilité dans le choix des implémentations.  
+- **Exemple en C++** :
+  ```cpp
+  class Repository {
+  public:
+      void save(const std::string& data) { /* ... */ }
+  };
+
+  class Service {
+  private:
+      Repository& repo;
+  public:
+      Service(Repository& r) : repo(r) {}
+      void process(const std::string& data) { repo.save(data); }
+  };
+  ```
+
+---
+
+## 4. Architecture Modulaire Orientée Objet
+### Caractéristiques
+- **Séparation des responsabilités** (principe SRP).  
+- **Interfaces explicites** entre modules.  
+- **Faible couplage, forte cohésion**.  
+- **Testabilité accrue**.  
+
+### Exemple de couches
+| **Module** | **Rôle** |
+|------------|----------|
+| **Logger Singleton** | Gestion centralisée des logs |
+| **Config Manager** | Paramètres globaux |
+| **Service Layer** | Logique métier |
+| **Repository Layer** | Persistance des données |
+| **Controller/UI** | Interaction utilisateur |
+
+---
+
+## 5. Exemple d’intégration
+```cpp
+int main() {
+    Repository repo;
+    Service service(repo);
+
+    Logger::getInstance()->log("Application démarrée");
+    service.process("Hello Modular Architecture");
+    Logger::getInstance()->log("Application terminée");
+
+    return 0;
+}
+```
+
+---
+
+## 6. Conclusion
+L’association du **singleton** et de l’**injection de dépendances** dans une **architecture modulaire orientée objet** permet de construire des systèmes robustes, évolutifs et faciles à tester. Ces principes sont essentiels pour tout projet C++ moderne.
+
+---
+
